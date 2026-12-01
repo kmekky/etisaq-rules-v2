@@ -157,7 +157,7 @@ document.addEventListener('click',e=>{
  else if(b.dataset.t){st.t=b.dataset.t;localStorage.setItem('etq2-t',st.t);ui()}
  else if(b.id==='fm'||b.id==='fp'){st.z=Math.max(13,Math.min(26,st.z+(b.id==='fp'?1:-1)));localStorage.setItem('etq2-z',st.z);ui()}
  else if(b.id==='print')window.print();
- else if(b.id==='menu')$('#toc').classList.add('open');document.body.classList.add('tocopen');
+ else if(b.id==='menu'){$('#toc').classList.add('open');document.body.classList.add('tocopen')}
  else if(b.id==='closeToc'){$('#toc').classList.remove('open');document.body.classList.remove('tocopen')}
  else if(b.dataset.a==='l')copy(location.href.split('#')[0]+'#'+b.dataset.id);
  else if(b.dataset.a==='t'){const a=arts.find(x=>x.id===b.dataset.id);copy(a.num+' '+a.t+'\n'+a.b.map(x=>(x.n?x.n+' ':'')+(x.rows?x.rows.map(r=>r.join(' | ')).join('\n'):strip(x.h))).join('\n'))}
