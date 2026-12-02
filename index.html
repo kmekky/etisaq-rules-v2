@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="etq-build" content="20261202f"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="etq-build" content="20261202g"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قواعد قيد وشطب الأوراق المالية</title>
 <meta name="description" content="قواعد قيد وشطب الأوراق المالية بالبورصة المصرية، نص القواعد وحده مع بحث وفهرس وحواشٍ">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#193f3d">
@@ -628,13 +628,13 @@ function render(){
  }
  if(S.view!=='radial')h+='<div class="card"><div class="svgbox shp">'+SHAPES.render(S.view,buildSD(),themeC())+'</div></div>';
  if(S.view==='radial')h+='<div class="mgrid"><div class="svgbox"><svg id="msvg" viewBox="0 0 1000 1000" role="img" aria-label="'+t.h+'">';
- h+='<g>'+vE.map(([e,i])=>'<path class="ed '+TY[e[2]].k+'" data-e="'+i+'" d="'+edgePath(e[0],e[1])+'" stroke-width="'+(TY[e[2]].k==='n'?2.8:1.8)+'" opacity=".72"><title>'+TY[e[2]].n[lang()]+': '+nm(e[0])+' ← → '+nm(e[1])+'</title></path>').join('')+'</g>';
- h+=NODES.map((x,i)=>{const [px,py,a]=POS[i];const cl=x[2]>=0?PAL[x[2]%PAL.length]:'#999';
+ if(S.view==='radial')h+='<g>'+vE.map(([e,i])=>'<path class="ed '+TY[e[2]].k+'" data-e="'+i+'" d="'+edgePath(e[0],e[1])+'" stroke-width="'+(TY[e[2]].k==='n'?2.8:1.8)+'" opacity=".72"><title>'+TY[e[2]].n[lang()]+': '+nm(e[0])+' ← → '+nm(e[1])+'</title></path>').join('')+'</g>';
+ if(S.view==='radial')h+=NODES.map((x,i)=>{const [px,py,a]=POS[i];const cl=x[2]>=0?PAL[x[2]%PAL.length]:'#999';
   if(i<N){const r=6+Math.min(8,Math.sqrt(DEG[i])*2);const lx=500+(330+r+13)*Math.cos(a),ly=500+(330+r+13)*Math.sin(a)+4;
    return'<g class="nd'+(BAD.has(i)?' bad':'')+'" data-n="'+i+'" tabindex="0" role="button" aria-label="'+x[0]+' '+x[1]+'"><circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+cl+'"/><text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'">'+short(i)+'</text><title>'+x[0]+' — '+x[1]+'</title></g>'}
   const lab=x[0].length>26?x[0].slice(0,25)+'…':x[0];const w=Math.max(70,lab.length*6.4);
   return'<g class="nd '+(x[2]===-1?'ext':'ghost')+'" data-n="'+i+'" tabindex="0" role="button"><rect x="'+(px-w/2).toFixed(1)+'" y="'+(py-11).toFixed(1)+'" width="'+w.toFixed(1)+'" height="22" rx="6"/><text x="'+px.toFixed(1)+'" y="'+(py+4).toFixed(1)+'">'+lab+'</text><title>'+x[0]+'</title></g>'}).join('');
- h+='<text x="500" y="490" style="fill:var(--ink2);font-size:15px;text-anchor:middle">'+vE.length+' '+t.edges+'</text><text x="500" y="514" style="fill:var(--ink2);font-size:12px;text-anchor:middle">'+t.ofW+'</text></svg></div><aside class="panel" id="mpanel" aria-live="polite"></aside></div>';
+ if(S.view==='radial')h+='<text x="500" y="490" style="fill:var(--ink2);font-size:15px;text-anchor:middle">'+vE.length+' '+t.edges+'</text><text x="500" y="514" style="fill:var(--ink2);font-size:12px;text-anchor:middle">'+t.ofW+'</text></svg></div><aside class="panel" id="mpanel" aria-live="polite"></aside></div>';
  const vi=ISS.filter(i=>S.types.has(i.t)&&(S.kind==='all'||S.kind==='n'));
  h+='<div class="card" id="missues"><h3>'+t.issues+' ('+vi.length+')</h3>'+(vi.length?vi.map(i=>'<div class="iss"><span class="bd">'+i.t+'</span><b>'+TY[i.t].n[lang()]+'</b><span class="cert '+i.c+'">'+CT[i.c][lang()]+'</span><div>'+i.m+'</div>'+(i.ev||[]).map(x=>'<q>'+esc(Array.isArray(x)?x.join('  ⟷  '):x)+'</q>').join('')+'<div>'+[i.a,i.b].filter(v=>v!=null&&v<N).map(v=>'<button type="button" class="lk" data-sel="'+v+'">'+NODES[v][0]+'</button><button type="button" class="lk" data-open="'+v+'">'+t.open+'</button>').join('')+'</div></div>').join(''):'<p class="sub">'+t.noiss+'</p>')+'<p class="sub"><b>'+t.notAuto+':</b> '+['N4','N6'].map(k=>k+' '+TY[k].n[lang()]).join(' · ')+'</p></div>';
  const nc=REL.ch.length,mx=Array.from({length:nc},()=>Array.from({length:nc},()=>[0,0]));
