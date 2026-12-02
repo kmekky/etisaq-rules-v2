@@ -1,5 +1,5 @@
 // Etisaq service worker: network-first for everything, deletes every old cache on activate.
-const C='etq-20261202f';
+const C='etq-20261202h';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
  const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));

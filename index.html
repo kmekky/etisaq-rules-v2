@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="etq-build" content="20261202g"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="etq-build" content="20261202h"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قواعد قيد وشطب الأوراق المالية</title>
 <meta name="description" content="قواعد قيد وشطب الأوراق المالية بالبورصة المصرية، نص القواعد وحده مع بحث وفهرس وحواشٍ">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#193f3d">
@@ -85,6 +85,7 @@ html[data-theme=sepia]{--pos:#2f7a46;--neg:#a8321f;--posbg:#e1ebcf;--negbg:#f3d9
 #msvg .nd text{fill:var(--ink);font-size:11px;text-anchor:middle;pointer-events:none}
 #msvg .nd.sel circle{stroke:var(--accent2);stroke-width:4}
 #msvg .dim{opacity:.07}#msvg .nd.dim{opacity:.25}
+.shp .nd{cursor:pointer}.shp .nd text{pointer-events:none}.shp .nd.sel circle,.shp .nd.sel rect{stroke:var(--accent2);stroke-width:3.5}.shp .nd.dim{opacity:.18}
 #msvg .ed.hi{stroke-width:3.2!important;opacity:1!important}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;position:sticky;top:150px;max-height:calc(100vh - 170px);overflow:auto;font-size:.85em;line-height:1.8}
 .panel h3{margin:0 0 4px}.panel .go{margin:6px 0}
@@ -367,8 +368,8 @@ function matrix(S,C){
      if(j>0)return; // first edge defines the cell
      const i=pix[e.a],k=pix[e.b],col=(S.kinds[e.k]||{}).c||'#94a3b8';
      const extra=list.length>1;
-     s+=`<rect x="${(x0+k*cell).toFixed(1)}" y="${(y0+i*cell).toFixed(1)}" width="${(cell-0.6).toFixed(1)}" height="${(cell-0.6).toFixed(1)}" fill="${col}" opacity="${extra?1:.8}"><title>${esc(S.nodes[e.a].label+' ↔ '+S.nodes[e.b].label+' — '+(S.kinds[e.k]||{}).n+(extra?' (+'+(list.length-1)+')':''))}</title></rect>`;
-     s+=`<rect x="${(x0+i*cell).toFixed(1)}" y="${(y0+k*cell).toFixed(1)}" width="${(cell-0.6).toFixed(1)}" height="${(cell-0.6).toFixed(1)}" fill="${col}" opacity="${extra?1:.8}"/>`;
+     s+=`<g class="nd" data-n="${e.a}" tabindex="0" role="button"><rect x="${(x0+k*cell).toFixed(1)}" y="${(y0+i*cell).toFixed(1)}" width="${(cell-0.6).toFixed(1)}" height="${(cell-0.6).toFixed(1)}" fill="${col}" opacity="${extra?1:.8}"><title>${esc(S.nodes[e.a].label+' ↔ '+S.nodes[e.b].label+' — '+(S.kinds[e.k]||{}).n+(extra?' (+'+(list.length-1)+')':''))}</title></rect></g>`;
+     s+=`<g class="nd" data-n="${e.b}" tabindex="0" role="button"><rect x="${(x0+i*cell).toFixed(1)}" y="${(y0+k*cell).toFixed(1)}" width="${(cell-0.6).toFixed(1)}" height="${(cell-0.6).toFixed(1)}" fill="${col}" opacity="${extra?1:.8}"><title>${esc(S.nodes[e.b].label+' ↔ '+S.nodes[e.a].label)}</title></rect></g>`;
    });
  });
  // side panel
@@ -382,8 +383,7 @@ function matrix(S,C){
  });
  py+=16;s+=T(L(S).most,px,py,'start',14,C.ink,true,null);py+=26;
  o.slice().sort((a,b)=>deg[b]-deg[a]).slice(0,6).forEach(ix=>{
-   s+=T(sm(S,S.nodes[ix].label),px+148,py,'start',NA(S)?10.5:12,C.ink,false,null);
-   s+=T(String(deg[ix]),px,py,'end',12,S.groups[S.nodes[ix].g].color,true,null);py+=22;
+   s+=`<g class="nd" data-n="${ix}" tabindex="0" role="button">`+T(sm(S,S.nodes[ix].label),px+148,py,'start',NA(S)?10.5:12,C.ink,false,null)+T(String(deg[ix]),px,py,'end',12,S.groups[S.nodes[ix].g].color,true,null)+`<title>${esc(S.nodes[ix].label)}</title></g>`;py+=22;
  });
  return s+'</svg>';
 }
@@ -421,8 +421,9 @@ function columns(S,C){
    s+=T(g.name+' ('+list.length+')',xpos[gi]+colW/2,96,'middle',14.5,g.color,true,null);
    list.forEach(ix=>{
      const[x,y,h]=ymap[ix];
-     s+=`<rect x="${x}" y="${y.toFixed(1)}" width="${colW}" height="${h.toFixed(1)}" rx="${(h/2).toFixed(1)}" fill="${g.color}" opacity=".14"/>`;
+     s+=`<g class="nd" data-n="${ix}" tabindex="0" role="button"><rect x="${x}" y="${y.toFixed(1)}" width="${colW}" height="${h.toFixed(1)}" rx="${(h/2).toFixed(1)}" fill="${g.color}" opacity=".14"><title>${esc(S.nodes[ix].label)}</title></rect>`;
      if(h>=11)s+=T(S.nodes[ix].label,x+colW-9,y+h/2+3.5,'start',10.5,C.ink,false,null);
+     s+='</g>';
    });
  });
  return s+'</svg>';
@@ -461,7 +462,7 @@ function lens(S,C){
  n2cap.forEach((ix,i)=>{
    const a=-Math.PI/2+2*Math.PI*(i+.5)/n2cap.length;
    const x=cx+R2*Math.cos(a),y=cy+R2*Math.sin(a);
-   s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${S.groups[S.nodes[ix].g].color}" opacity=".55"><title>${esc(S.nodes[ix].label)}</title></circle>`;
+   s+=`<g class="nd" data-n="${ix}" tabindex="0" role="button"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${S.groups[S.nodes[ix].g].color}" opacity=".55"><title>${esc(S.nodes[ix].label)}</title></circle></g>`;
  });
  // n1 nodes + labels
  const lstep=Math.max(1,Math.ceil(n1.length/22));
@@ -469,15 +470,15 @@ function lens(S,C){
    const a=-Math.PI/2+2*Math.PI*i/n1.length;
    const x=cx+R1*Math.cos(a),y=cy+R1*Math.sin(a);
    const g=S.groups[S.nodes[ix].g];
-   s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${g.color}" stroke="${C.halo}" stroke-width="2"><title>${esc(S.nodes[ix].label)}</title></circle>`;
+   s+=`<g class="nd" data-n="${ix}" tabindex="0" role="button"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${g.color}" stroke="${C.halo}" stroke-width="2"><title>${esc(S.nodes[ix].label)}</title></circle></g>`;
    if(i%lstep)return;
    const lx=cx+(R1+20)*Math.cos(a),ly=cy+(R1+20)*Math.sin(a);
    const anchor=Math.cos(a)<-.2?'start':Math.cos(a)>.2?'end':'middle';
    s+=T(S.nodes[ix].label,lx,ly+4,anchor,12,C.ink,true,C.halo);
  });
  // ego
- s+=`<circle cx="${cx}" cy="${cy}" r="30" fill="${S.groups[S.nodes[ego].g].color}"/>`;
- s+=T(S.nodes[ego].label,cx,cy+4,'middle',11.5,'#fff',true,null);
+ s+=`<g class="nd" data-n="${ego}" tabindex="0" role="button"><circle cx="${cx}" cy="${cy}" r="30" fill="${S.groups[S.nodes[ego].g].color}"><title>${esc(S.nodes[ego].label)}</title></circle>`;
+ s+=T(S.nodes[ego].label,cx,cy+4,'middle',11.5,'#fff',true,null)+'</g>';
  s+=T(L(S).direct(n1.length),cx,cy+52,'middle',12,C.ink2,false,null);
  // side panel: relation cards
  const px=952,pw=232;
@@ -486,11 +487,11 @@ function lens(S,C){
  rels.slice(0,9).forEach(r=>{
    const k=S.kinds[r.e.k]||{n:r.e.k,c:'#94a3b8'};
    const hh=58;
-   s+=`<rect x="${px}" y="${py}" width="${pw}" height="${hh}" rx="10" fill="none" stroke="${C.line}"/>`;
+   s+=`<g class="nd" data-n="${r.o}" tabindex="0" role="button"><rect x="${px}" y="${py}" width="${pw}" height="${hh}" rx="10" fill="none" stroke="${C.line}"/>`;
    s+=`<rect x="${px+pw-4}" y="${py}" width="4" height="${hh}" rx="2" fill="${k.c}"/>`;
    s+=T(S.nodes[r.o].label,px+pw-16,py+20,'start',12,C.ink,true,null);
    s+=T(k.n+' · '+r.e.issue,px+pw-16,py+38,'start',10.5,k.c,true,null);
-   py+=hh+8;
+   s+=`<title>${esc(S.nodes[r.o].label)}</title></g>`;py+=hh+8;
  });
  if(rels.length>9){s+=T(L(S).more(rels.length-9),px+pw,py+12,'start',11.5,C.ink2,false,null)}
  return s+'</svg>';
@@ -553,6 +554,9 @@ function chords(S,C){
    s+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 ${laf} 0 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${S.groups[gi].color}" stroke-width="16"/>`;
    const am=st+sp/2;const[lx,ly]=P(am,R+34);
    s+=T(S.groups[gi].name+' · '+L(S).ends(TOT[gi]),lx,ly,'middle',13,S.groups[gi].color,true,C.halo);
+   const mem=[];S.nodes.forEach((n,ix)=>{if(n.g===gi)mem.push(ix)});
+   mem.forEach((ix,j)=>{const an=st+sp*(j+.5)/mem.length;const[dx,dy]=P(an,R);
+     s+=`<g class="nd" data-n="${ix}" tabindex="0" role="button"><circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="5" fill="${C.halo}" stroke="${S.groups[gi].color}" stroke-width="2.4"><title>${esc(S.nodes[ix].label)}</title></circle></g>`});
  });
  s+=T(L(S).flow,cx,cy+30,'middle',13,C.ink2,false,null);
  s+=T(String(S.edges.length),cx,cy+56,'middle',23,C.ink,true,null);
@@ -626,7 +630,7 @@ function render(){
  const cnt={};EDGES.forEach(e=>cnt[e[2]]=(cnt[e[2]]||0)+1);
  h+='<div class="flt" role="group" aria-label="'+t.types+'">'+Object.keys(TY).map(k=>{const c=ISS.filter(i=>i.t===k).length+(TY[k].k==='p'?(cnt[k]||0):0);return'<button type="button" class="chip '+TY[k].k+'" data-mt="'+k+'" aria-pressed="'+S.types.has(k)+'">'+k+' '+TY[k].n[lang()]+'<small>'+c+'</small></button>'}).join('')+'</div></div>';
  }
- if(S.view!=='radial')h+='<div class="card"><div class="svgbox shp">'+SHAPES.render(S.view,buildSD(),themeC())+'</div></div>';
+ if(S.view!=='radial')h+='<div class="card"><div class="mgrid"><div class="svgbox shp">'+SHAPES.render(S.view,buildSD(),themeC())+'</div><aside class="panel" id="mpanel" aria-live="polite"></aside></div></div>';
  if(S.view==='radial')h+='<div class="mgrid"><div class="svgbox"><svg id="msvg" viewBox="0 0 1000 1000" role="img" aria-label="'+t.h+'">';
  if(S.view==='radial')h+='<g>'+vE.map(([e,i])=>'<path class="ed '+TY[e[2]].k+'" data-e="'+i+'" d="'+edgePath(e[0],e[1])+'" stroke-width="'+(TY[e[2]].k==='n'?2.8:1.8)+'" opacity=".72"><title>'+TY[e[2]].n[lang()]+': '+nm(e[0])+' ← → '+nm(e[1])+'</title></path>').join('')+'</g>';
  if(S.view==='radial')h+=NODES.map((x,i)=>{const [px,py,a]=POS[i];const cl=x[2]>=0?PAL[x[2]%PAL.length]:'#999';
@@ -641,7 +645,7 @@ function render(){
  EDGES.forEach(e=>{if(e[0]<N&&e[1]<N){const a=NODES[e[0]][2],b=NODES[e[1]][2];if(a>=0&&b>=0)mx[a][b][TY[e[2]].k==='p'?0:1]++}});
  h+='<div class="card"><h3>'+t.mat+'</h3><table class="mx"><tr><th>'+t.from+' \\ '+t.to+'</th>'+REL.ch.map((c,i)=>'<th title="'+esc(c)+'">'+(i+1)+'</th>').join('')+'</tr>'+REL.ch.map((c,i)=>'<tr><th style="text-align:start" title="'+esc(c)+'">'+(i+1)+'. '+esc(c.replace(/^[^:]*:\s*/,'').slice(0,34))+'</th>'+mx[i].map(v=>'<td>'+(v[0]||v[1]?'<span class="p">'+v[0]+'</span> / <span class="n">'+v[1]+'</span>':'·')+'</td>').join('')+'</tr>').join('')+'</table></div>';
  h+='<div class="card"><h3>'+t.method+'</h3><div class="mnote">'+t.methodT+'</div></div>';
- cm.innerHTML=h;if(S.view==='radial'){panel();applySel()}}
+ cm.innerHTML=h;panel();if(S.view==='radial')applySel();else applySelShp()}
 function panel(){
  const t=m(),p=document.getElementById('mpanel');if(S.sel==null){p.innerHTML='<h3>'+t.tMap+'</h3><p class="sub">'+t.none+'</p>';return}
  const i=S.sel,x=NODES[i];let h='<h3>'+esc(x[0])+'</h3><div>'+esc(x[1])+'</div>';
@@ -655,7 +659,10 @@ function applySel(){
  svg.querySelectorAll('.ed').forEach(p=>{const e=EDGES[+p.dataset.e];const on=i!=null&&(e[0]===i||e[1]===i);p.classList.toggle('dim',i!=null&&!on);p.classList.toggle('hi',on)});
  const rel=new Set();if(i!=null){rel.add(i);EDGES.forEach(e=>{if(vis(e)&&(e[0]===i||e[1]===i)){rel.add(e[0]);rel.add(e[1])}})}
  svg.querySelectorAll('.nd').forEach(g=>{const k=+g.dataset.n;g.classList.toggle('sel',k===i);g.classList.toggle('dim',i!=null&&!rel.has(k))})}
-function select(i){S.sel=i;panel();applySel()}
+function applySelShp(){const box=cm.querySelector('.shp svg');if(!box)return;const i=S.sel;
+ const rel=new Set();if(i!=null){rel.add(i);EDGES.forEach(e=>{if(vis(e)&&(e[0]===i||e[1]===i)){rel.add(e[0]);rel.add(e[1])}})}
+ box.querySelectorAll('.nd').forEach(g=>{const k=+g.dataset.n;g.classList.toggle('sel',k===i);g.classList.toggle('dim',i!=null&&!rel.has(k))})}
+function select(i){S.sel=i;panel();if(S.view==='radial')applySel();else applySelShp()}
 function setTab(t){S.tab=t;const mp=t==='map';
  document.querySelector('.wrap').hidden=mp;document.querySelector('.searchrow').hidden=mp;cm.hidden=!mp;
  tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));
